@@ -13,4 +13,6 @@ file, known violations are reported as warnings, and anything unexpected
 fails the build. The Lean half comes next.
 
 - `lib/tla/`: reusable models (`Eventarc.tla`) and the check runner
-- `Tasks/`: worked examples; `Tasks/LoyaltyPoints` is the CI example
+- `Tasks/`: worked examples. `Tasks/LoyaltyPoints` is the CI example: set
+  `VARIANT` in `python/loyalty.py` to `naive`, `check_status` or
+  `read_then_write` and the check fails; `transactional` passes.

@@ -1,31 +1,33 @@
-# Expected TLC results for LoyaltyPoints.tla, handler v0 (naive).
-# This is the baseline: a VIOLATED line is a known bug, not a test failure.
+# What must hold for LoyaltyPoints.tla. Any VIOLATED result fails CI.
+# The variant under check is VARIANT in python/loyalty.py: flip it there.
 # Run: lib/tla/expect.sh Tasks/LoyaltyPoints/tla/LoyaltyPoints.tla Tasks/LoyaltyPoints/tla/LoyaltyPoints.expect
 defaults Events={o1,o2} Points=1 MaxDeliveries=2 MaxCrashes=0 Duplicates=FALSE Zombies=FALSE
+bind Variant ../python/loyalty.py VARIANT
 
-# No faults: v0 is correct when every event is delivered once.
-OK       INVARIANT AtMostOnceCredit
-OK       INVARIANT SettledBalance
-OK       INVARIANT SettledRewarded
+# No faults.
+OK INVARIANT AtMostOnceCredit
+OK INVARIANT SettledBalance
+OK INVARIANT SettledRewarded
 
-# Crash between credit and mark, then redelivery: credited twice.
-VIOLATED INVARIANT AtMostOnceCredit MaxCrashes=1
-VIOLATED INVARIANT SettledBalance   MaxCrashes=1
-OK       INVARIANT SettledRewarded  MaxCrashes=1
+# Crash anywhere in the handler, then redelivery.
+OK INVARIANT AtMostOnceCredit MaxCrashes=1
+OK INVARIANT SettledBalance   MaxCrashes=1
+OK INVARIANT SettledRewarded  MaxCrashes=1
 
-# Same crash with no retry left: credited once, never marked.
-OK       INVARIANT AtMostOnceCredit MaxCrashes=1 MaxDeliveries=1
-VIOLATED INVARIANT SettledBalance   MaxCrashes=1 MaxDeliveries=1
+# Same crash with no retry left.
+OK INVARIANT AtMostOnceCredit MaxCrashes=1 MaxDeliveries=1
+OK INVARIANT SettledBalance   MaxCrashes=1 MaxDeliveries=1
+OK INVARIANT SettledRewarded  MaxCrashes=1 MaxDeliveries=1
 
-# Duplicate delivery, sequential or concurrent: credited twice.
-VIOLATED INVARIANT AtMostOnceCredit Duplicates=TRUE
-VIOLATED INVARIANT SettledBalance   Duplicates=TRUE
-OK       INVARIANT SettledRewarded  Duplicates=TRUE
+# Duplicate delivery, sequential or concurrent.
+OK INVARIANT AtMostOnceCredit Duplicates=TRUE
+OK INVARIANT SettledBalance   Duplicates=TRUE
+OK INVARIANT SettledRewarded  Duplicates=TRUE
 
-# Zombie: timed out, redelivered, both runs credit.
-VIOLATED INVARIANT AtMostOnceCredit Zombies=TRUE
-VIOLATED INVARIANT SettledBalance   Zombies=TRUE
-OK       INVARIANT SettledRewarded  Zombies=TRUE
+# Zombie: timed out, redelivered, both runs go on.
+OK INVARIANT AtMostOnceCredit Zombies=TRUE
+OK INVARIANT SettledBalance   Zombies=TRUE
+OK INVARIANT SettledRewarded  Zombies=TRUE
 
-# Liveness (nightly): every order is rewarded or its event dropped.
-OK       PROPERTY EventuallyRewarded Events={o1} MaxCrashes=1 Duplicates=TRUE Zombies=TRUE
+# Liveness: every order is rewarded or its event dropped, whatever happens.
+OK PROPERTY EventuallyRewarded Events={o1} MaxCrashes=1 Duplicates=TRUE Zombies=TRUE
