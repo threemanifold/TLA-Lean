@@ -1,0 +1,42 @@
+# Expected results for EventarcTest.tla. Run: lib/tla/test.sh
+defaults Events={e1,e2} MaxDeliveries=2 MaxCrashes=1 Duplicates=FALSE Zombies=FALSE AlwaysOk=TRUE
+
+# The library's own guarantees hold, with no faults and with all of them.
+OK INVARIANT NoOverlapWithoutFaults AlwaysOk=FALSE
+OK INVARIANT NoOverlapWithoutFaults Duplicates=TRUE Zombies=TRUE AlwaysOk=FALSE
+OK INVARIANT NoRedeliveryAfterAckWithoutDuplicates AlwaysOk=FALSE
+OK INVARIANT NoRedeliveryAfterAckWithoutDuplicates Duplicates=TRUE Zombies=TRUE AlwaysOk=FALSE
+OK INVARIANT OneAckWithoutDuplicates AlwaysOk=FALSE
+OK INVARIANT OneAckWithoutDuplicates Duplicates=TRUE Zombies=TRUE AlwaysOk=FALSE
+
+# Overlapping attempts of one event: only through duplicates or zombies.
+OK       INVARIANT Q_NoOverlap AlwaysOk=FALSE MaxCrashes=2
+VIOLATED INVARIANT Q_NoOverlap Duplicates=TRUE
+VIOLATED INVARIANT Q_NoOverlap Zombies=TRUE
+
+# Exactly-once effects: only when nothing goes wrong.
+OK       INVARIANT Q_EffectOnce MaxCrashes=0
+VIOLATED INVARIANT Q_EffectOnce                  # crash after the effect
+VIOLATED INVARIANT Q_EffectOnce MaxCrashes=0 AlwaysOk=FALSE
+VIOLATED INVARIANT Q_EffectOnce MaxCrashes=0 Duplicates=TRUE
+VIOLATED INVARIANT Q_EffectOnce MaxCrashes=0 Zombies=TRUE
+
+# Drops: errors, crashes or timeouts can use up the retry budget.
+OK       INVARIANT Q_NoDrop Duplicates=TRUE
+VIOLATED INVARIANT Q_NoDrop MaxCrashes=0 AlwaysOk=FALSE
+VIOLATED INVARIANT Q_NoDrop MaxCrashes=2
+VIOLATED INVARIANT Q_NoDrop MaxCrashes=0 Zombies=TRUE
+
+# A second ack needs a duplicate; a late answer needs a zombie.
+OK       INVARIANT Q_NoAckAfterAck Zombies=TRUE
+VIOLATED INVARIANT Q_NoAckAfterAck Duplicates=TRUE
+OK       INVARIANT Q_NoLateAnswer Duplicates=TRUE
+VIOLATED INVARIANT Q_NoLateAnswer Zombies=TRUE
+
+# Liveness, on one event: events do not interact, and liveness checking is
+# the expensive part. Every event settles, whatever goes wrong. It is acked
+# when the handler succeeds, crashes leave a retry, and nothing times out.
+OK       PROPERTY EverySettles Events={e1} MaxDeliveries=3 Duplicates=TRUE Zombies=TRUE AlwaysOk=FALSE
+OK       PROPERTY EveryAcked   Events={e1} MaxDeliveries=3 MaxCrashes=2 Duplicates=TRUE
+VIOLATED PROPERTY EveryAcked   Events={e1} MaxDeliveries=3 AlwaysOk=FALSE
+VIOLATED PROPERTY EveryAcked   Events={e1} MaxDeliveries=3 Zombies=TRUE

@@ -1,0 +1,407 @@
+[
+ {
+  "name": "step1_three_labels",
+  "invariants": [
+   "NoOverdrafts"
+  ],
+  "violated": "NoOverdrafts",
+  "generated": 459204,
+  "distinct": 356003,
+  "depth": 5,
+  "trace": [
+   {
+    "action": "Initial",
+    "acct": {
+     "alice": 1,
+     "bob": 1
+    },
+    "amnt": [
+     "1",
+     "1"
+    ],
+    "to": [
+     "alice",
+     "alice"
+    ],
+    "from": [
+     "alice",
+     "alice"
+    ],
+    "pc": [
+     "Check",
+     "Check"
+    ]
+   },
+   {
+    "action": "Check",
+    "acct": {
+     "alice": 1,
+     "bob": 1
+    },
+    "amnt": [
+     "1",
+     "1"
+    ],
+    "to": [
+     "alice",
+     "alice"
+    ],
+    "from": [
+     "alice",
+     "alice"
+    ],
+    "pc": [
+     "Withdraw",
+     "Check"
+    ]
+   },
+   {
+    "action": "Check",
+    "acct": {
+     "alice": 1,
+     "bob": 1
+    },
+    "amnt": [
+     "1",
+     "1"
+    ],
+    "to": [
+     "alice",
+     "alice"
+    ],
+    "from": [
+     "alice",
+     "alice"
+    ],
+    "pc": [
+     "Withdraw",
+     "Withdraw"
+    ]
+   },
+   {
+    "action": "Withdraw",
+    "acct": {
+     "alice": 0,
+     "bob": 1
+    },
+    "amnt": [
+     "1",
+     "1"
+    ],
+    "to": [
+     "alice",
+     "alice"
+    ],
+    "from": [
+     "alice",
+     "alice"
+    ],
+    "pc": [
+     "Deposit",
+     "Withdraw"
+    ]
+   },
+   {
+    "action": "Withdraw",
+    "acct": {
+     "alice": -1,
+     "bob": 1
+    },
+    "amnt": [
+     "1",
+     "1"
+    ],
+    "to": [
+     "alice",
+     "alice"
+    ],
+    "from": [
+     "alice",
+     "alice"
+    ],
+    "pc": [
+     "Deposit",
+     "Deposit"
+    ]
+   }
+  ],
+  "algorithm": "(* --algorithm wire\nvariables\n  acct \\in [People -> Money];\n\ndefine\n  NoOverdrafts ==\n    \\A p \\in People:\n      acct[p] >= 0\nend define;\n\nprocess wire \\in 1..NumTransfers\nvariable\n  amnt \\in 1..5;\n  from \\in People;\n  to \\in People\nbegin\n  Check:\n    if acct[from] >= amnt then\n      Withdraw:\n        acct[from] := acct[from] - amnt;\n      Deposit:\n        acct[to] := acct[to] + amnt;\n    end if;\nend process;\nend algorithm; *)"
+ },
+ {
+  "name": "step2_wrong_merge",
+  "invariants": [
+   "NoOverdrafts"
+  ],
+  "violated": "NoOverdrafts",
+  "generated": 390410,
+  "distinct": 285474,
+  "depth": 5,
+  "trace": [
+   {
+    "action": "Initial",
+    "acct": {
+     "alice": 1,
+     "bob": 1
+    },
+    "amnt": [
+     "1",
+     "1"
+    ],
+    "to": [
+     "bob",
+     "bob"
+    ],
+    "from": [
+     "alice",
+     "alice"
+    ],
+    "pc": [
+     "Check",
+     "Check"
+    ]
+   },
+   {
+    "action": "Check",
+    "acct": {
+     "alice": 1,
+     "bob": 1
+    },
+    "amnt": [
+     "1",
+     "1"
+    ],
+    "to": [
+     "bob",
+     "bob"
+    ],
+    "from": [
+     "alice",
+     "alice"
+    ],
+    "pc": [
+     "WithdrawAndDeposit",
+     "Check"
+    ]
+   },
+   {
+    "action": "Check",
+    "acct": {
+     "alice": 1,
+     "bob": 1
+    },
+    "amnt": [
+     "1",
+     "1"
+    ],
+    "to": [
+     "bob",
+     "bob"
+    ],
+    "from": [
+     "alice",
+     "alice"
+    ],
+    "pc": [
+     "WithdrawAndDeposit",
+     "WithdrawAndDeposit"
+    ]
+   },
+   {
+    "action": "WithdrawAndDeposit",
+    "acct": {
+     "alice": 0,
+     "bob": 2
+    },
+    "amnt": [
+     "1",
+     "1"
+    ],
+    "to": [
+     "bob",
+     "bob"
+    ],
+    "from": [
+     "alice",
+     "alice"
+    ],
+    "pc": [
+     "Done",
+     "WithdrawAndDeposit"
+    ]
+   },
+   {
+    "action": "WithdrawAndDeposit",
+    "acct": {
+     "alice": -1,
+     "bob": 3
+    },
+    "amnt": [
+     "1",
+     "1"
+    ],
+    "to": [
+     "bob",
+     "bob"
+    ],
+    "from": [
+     "alice",
+     "alice"
+    ],
+    "pc": [
+     "Done",
+     "Done"
+    ]
+   }
+  ],
+  "algorithm": "(* --algorithm wire\nvariables\n  acct \\in [People -> Money];\n\ndefine\n  NoOverdrafts ==\n    \\A p \\in People:\n      acct[p] >= 0\nend define;\n\nprocess wire \\in 1..NumTransfers\nvariable\n  amnt \\in 1..5;\n  from \\in People;\n  to \\in People\nbegin\n  Check:\n    if acct[from] >= amnt then\n      WithdrawAndDeposit:\n        acct[from] := acct[from] - amnt ||\n        acct[to]   := acct[to]   + amnt;\n    end if;\nend process;\nend algorithm; *)"
+ },
+ {
+  "name": "step3_right_merge",
+  "invariants": [
+   "NoOverdrafts"
+  ],
+  "violated": null,
+  "generated": 466934,
+  "distinct": 300134,
+  "depth": 5,
+  "trace": [],
+  "algorithm": "(* --algorithm wire\nvariables\n  acct \\in [People -> Money];\n\ndefine\n  NoOverdrafts ==\n    \\A p \\in People:\n      acct[p] >= 0\nend define;\n\nprocess wire \\in 1..NumTransfers\nvariable\n  amnt \\in 1..5;\n  from \\in People;\n  to \\in People\nbegin\n  CheckAndWithdraw:\n    if acct[from] >= amnt then\n      acct[from] := acct[from] - amnt;\n      Deposit:\n        acct[to] := acct[to] + amnt;\n    end if;\nend process;\nend algorithm; *)"
+ },
+ {
+  "name": "step4_conservation",
+  "invariants": [
+   "NoOverdrafts",
+   "MoneyConservation"
+  ],
+  "violated": "MoneyConservation",
+  "generated": 40001,
+  "distinct": 40001,
+  "depth": 2,
+  "trace": [
+   {
+    "action": "Initial",
+    "acct": {
+     "alice": 1,
+     "bob": 1
+    },
+    "amnt": [
+     "1",
+     "1"
+    ],
+    "to": [
+     "alice",
+     "alice"
+    ],
+    "from": [
+     "alice",
+     "alice"
+    ],
+    "pc": [
+     "CheckAndWithdraw",
+     "CheckAndWithdraw"
+    ],
+    "total_0": "2"
+   },
+   {
+    "action": "CheckAndWithdraw",
+    "acct": {
+     "alice": 0,
+     "bob": 1
+    },
+    "amnt": [
+     "1",
+     "1"
+    ],
+    "to": [
+     "alice",
+     "alice"
+    ],
+    "from": [
+     "alice",
+     "alice"
+    ],
+    "pc": [
+     "Deposit",
+     "CheckAndWithdraw"
+    ],
+    "total_0": "2"
+   }
+  ],
+  "algorithm": "(* --algorithm wire\nvariables\n  acct \\in [People -> Money];\n  total_0 = SumOver(acct, People);\n\ndefine\n  NoOverdrafts ==\n    \\A p \\in People:\n      acct[p] >= 0\n\n  MoneyConservation ==\n    total_0 = SumOver(acct, People)\nend define;\n\nprocess wire \\in 1..NumTransfers\nvariable\n  amnt \\in 1..5;\n  from \\in People;\n  to \\in People\nbegin\n  CheckAndWithdraw:\n    if acct[from] >= amnt then\n      acct[from] := acct[from] - amnt;\n      Deposit:\n        acct[to] := acct[to] + amnt;\n    end if;\nend process;\nend algorithm; *)"
+ },
+ {
+  "name": "step5_parallel_assign",
+  "invariants": [
+   "NoOverdrafts",
+   "MoneyConservation"
+  ],
+  "violated": "MoneyConservation",
+  "generated": 40001,
+  "distinct": 40001,
+  "depth": 2,
+  "trace": [
+   {
+    "action": "Initial",
+    "acct": {
+     "alice": 1,
+     "bob": 1
+    },
+    "amnt": [
+     "1",
+     "1"
+    ],
+    "to": [
+     "alice",
+     "alice"
+    ],
+    "from": [
+     "alice",
+     "alice"
+    ],
+    "pc": [
+     "CheckAndWithdrawAndDeposit",
+     "CheckAndWithdrawAndDeposit"
+    ],
+    "total_0": "2"
+   },
+   {
+    "action": "CheckAndWithdrawAndDeposit",
+    "acct": {
+     "alice": 2,
+     "bob": 1
+    },
+    "amnt": [
+     "1",
+     "1"
+    ],
+    "to": [
+     "alice",
+     "alice"
+    ],
+    "from": [
+     "alice",
+     "alice"
+    ],
+    "pc": [
+     "Done",
+     "CheckAndWithdrawAndDeposit"
+    ],
+    "total_0": "2"
+   }
+  ],
+  "algorithm": "(* --algorithm wire\nvariables\n  acct \\in [People -> Money];\n  total_0 = SumOver(acct, People);\n\ndefine\n  NoOverdrafts ==\n    \\A p \\in People:\n      acct[p] >= 0\n\n  MoneyConservation ==\n    total_0 = SumOver(acct, People)\nend define;\n\nprocess wire \\in 1..NumTransfers\nvariable\n  amnt \\in 1..5;\n  from \\in People;\n  to \\in People\nbegin\n  CheckAndWithdrawAndDeposit:\n    if acct[from] >= amnt then\n      acct[from] := acct[from] - amnt ||\n      acct[to]   := acct[to]   + amnt;\n    end if;\nend process;\nend algorithm; *)"
+ },
+ {
+  "name": "step6_except",
+  "invariants": [
+   "NoOverdrafts",
+   "MoneyConservation"
+  ],
+  "violated": null,
+  "generated": 231478,
+  "distinct": 151478,
+  "depth": 3,
+  "trace": [],
+  "algorithm": "(* --algorithm wire\nvariables\n  acct \\in [People -> Money];\n  total_0 = SumOver(acct, People);\n\ndefine\n  NoOverdrafts ==\n    \\A p \\in People:\n      acct[p] >= 0\n\n  MoneyConservation ==\n    total_0 = SumOver(acct, People)\nend define;\n\nprocess wire \\in 1..NumTransfers\nvariable\n  amnt \\in 1..5;\n  from \\in People;\n  to \\in People\nbegin\n  CheckAndWithdrawAndDeposit:\n    if acct[from] >= amnt then\n      acct := [acct EXCEPT ![from] = @ - amnt, ![to] = @ + amnt];\n    end if;\nend process;\nend algorithm; *)"
+ }
+]

@@ -1,0 +1,308 @@
+<title>Break the Bank</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one step per screen. Code on the left (Python, then the PlusCal TLC
+   checked), TLC's verdict and counterexample on the right. */
+:root {
+  --paper: #e9edf2;
+  --surface: #f8fafc;
+  --ink: #13233a;
+  --muted: #5a6a80;
+  --line: #c6d0dc;
+  --brass: #a36c0a;
+  --add: #dcefe3;
+  --add-ink: #1b7a4c;
+  --bad: #c0262d;
+  --bad-soft: #f8dcdc;
+  --good: #1b7a4c;
+  --display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #0d141e; --surface: #152030; --ink: #e4eaf2; --muted: #93a2b7; --line: #2a3a4f;
+  --brass: #e3ab45; --add: #173a2b; --add-ink: #6fd6a2; --bad: #ff6f6f; --bad-soft: #3d1c20; --good: #52c98f;
+  color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --paper: #0d141e; --surface: #152030; --ink: #e4eaf2; --muted: #93a2b7; --line: #2a3a4f;
+  --brass: #e3ab45; --add: #173a2b; --add-ink: #6fd6a2; --bad: #ff6f6f; --bad-soft: #3d1c20; --good: #52c98f;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  background: var(--paper); color: var(--ink); font: 400 16px/1.5 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 40px;
+}
+.wrap { max-width: 1240px; margin: 0 auto; display: grid; gap: 22px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+header h1 { font: 800 22px/1 var(--display); font-stretch: 112%; margin: 0; }
+nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+nav .dot { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: transparent;
+  font: 600 13px var(--mono); color: var(--muted); padding: 0; }
+nav .dot[aria-current="step"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+nav .arrow { border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: 4px 12px; }
+nav .arrow:disabled { opacity: .35; cursor: default; }
+
+.intro .eyebrow { font: 600 13px var(--mono); color: var(--brass); }
+.intro h2 { font: 800 clamp(26px, 3.4vw, 38px)/1.1 var(--display); font-stretch: 112%; margin: 4px 0 6px; text-wrap: balance; }
+.intro p { margin: 0; max-width: 70ch; font-size: 17px; color: var(--muted); }
+
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+@media (max-width: 920px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.col { display: grid; gap: 16px; min-width: 0; }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; min-width: 0; overflow: hidden; }
+.panel h3 { margin: 0; padding: 8px 14px; border-bottom: 1px solid var(--line); font: 600 12px var(--mono); color: var(--muted);
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.panel h3 .legend { color: var(--add-ink); font-weight: 400; }
+pre.code { margin: 0; padding: 10px 0; overflow-x: auto; font: 400 14.5px/1.6 var(--mono); }
+pre.code .ln { display: block; padding: 0 14px; white-space: pre; min-height: 1.6em; width: max-content; min-width: 100%; }
+pre.code .ln.add { background: var(--add); box-shadow: inset 3px 0 var(--add-ink); }
+pre.code .cm { color: var(--muted); }
+pre.code .yield { color: var(--brass); }
+pre.code .kw { color: var(--brass); font-weight: 600; }
+
+.inv { display: grid; gap: 6px; padding: 12px 14px; font: 400 14px var(--mono); }
+.inv div { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.inv b { font-weight: 600; }
+.inv .new { color: var(--add-ink); font: 600 11px var(--mono); }
+
+.verdict { padding: 12px 14px; font: 400 14px/1.6 var(--mono); }
+.verdict .head { font-weight: 600; font-size: 15.5px; }
+.verdict.bad .head { color: var(--bad); } .verdict.good .head { color: var(--good); }
+.verdict .dim { color: var(--muted); }
+
+.trace { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font: 400 13.5px var(--mono); font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 6px 12px; border-top: 1px solid var(--line); white-space: nowrap; }
+th { font-weight: 600; color: var(--muted); font-size: 12px; }
+th.num, td.num { text-align: right; }
+td:last-child { white-space: normal; min-width: 14ch; }
+td.bad { color: var(--bad); font-weight: 600; background: var(--bad-soft); }
+.caption { padding: 10px 14px; border-top: 1px solid var(--line); font-size: 15px; }
+.setup { padding: 0 14px 10px; font: 400 13px var(--mono); color: var(--muted); display: flex; flex-wrap: wrap; gap: 2px 18px; }
+
+.keys { color: var(--muted); font-size: 13px; }
+kbd { font: 600 11px var(--mono); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Break the Bank</h1>
+    <nav id="nav" aria-label="Steps"></nav>
+  </header>
+
+  <section class="intro">
+    <div class="eyebrow" id="eyebrow"></div>
+    <h2 id="title"></h2>
+    <p id="goal"></p>
+  </section>
+
+  <section class="grid">
+    <div class="col">
+      <div class="panel"><h3><span>Python sketch, one call per process (from_ because from is reserved)</span><span class="legend" id="legendPy"></span></h3><pre class="code" id="py"></pre></div>
+      <div class="panel"><h3><span id="tlaName"></span><span class="legend" id="legendTla"></span></h3><pre class="code" id="tla"></pre></div>
+    </div>
+    <div class="col">
+      <div class="panel"><h3><span>Invariants</span></h3><div class="inv" id="inv"></div></div>
+      <div class="panel" id="result"></div>
+    </div>
+  </section>
+
+  <div class="keys"><kbd>←</kbd> <kbd>→</kbd> change step. Every number and trace on this page is TLC output for that step's spec file.</div>
+</div>
+
+<script>
+const TLC = /*__TLC_DATA__*/null;
+const PEOPLE = ["alice", "bob"];
+
+/* Each `with atomic():` block is one PlusCal label: nothing else runs inside it,
+   and the other process may run between blocks. */
+const Y = "    # ⚡ the other process may run here";
+const STEPS = [
+  { title: "Check, Withdraw, Deposit as separate atomic steps",
+    goal: "Two processes each run one transfer. Each PlusCal label is one atomic step.",
+    py: ["def wire(acct, from_, to, amnt):",
+         "    with atomic():                  # Check",
+         "        if acct[from_] < amnt: return",
+         Y,
+         "    with atomic():                  # Withdraw",
+         "        acct[from_] -= amnt",
+         Y,
+         "    with atomic():                  # Deposit",
+         "        acct[to] += amnt"],
+    caption: "Both processes pass Check on the same balance, then both withdraw." },
+  { title: "Merge Withdraw and Deposit",
+    goal: "First fix attempt: make the debit and the credit one atomic step.",
+    py: ["def wire(acct, from_, to, amnt):",
+         "    with atomic():                  # Check",
+         "        if acct[from_] < amnt: return",
+         Y,
+         "    with atomic():                  # WithdrawAndDeposit",
+         "        acct[from_], acct[to] = acct[from_] - amnt, acct[to] + amnt"],
+    caption: "The same race. It lives between Check and the debit, and that gap is still open." },
+  { title: "Merge Check and Withdraw",
+    goal: "Second attempt: the balance check and the debit become one atomic step.",
+    py: ["def wire(acct, from_, to, amnt):",
+         "    with atomic():                  # CheckAndWithdraw",
+         "        if acct[from_] < amnt: return",
+         "        acct[from_] -= amnt",
+         Y,
+         "    with atomic():                  # Deposit",
+         "        acct[to] += amnt"],
+    caption: "No process can debit on a stale check, because the check and the debit are one step." },
+  { title: "Same code, add MoneyConservation",
+    goal: "NoOverdrafts is solved. New invariant: the sum of all balances never changes.",
+    py: ["def wire(acct, from_, to, amnt):",
+         "    with atomic():                  # CheckAndWithdraw",
+         "        if acct[from_] < amnt: return",
+         "        acct[from_] -= amnt",
+         Y,
+         "    with atomic():                  # Deposit",
+         "        acct[to] += amnt"],
+    caption: "After CheckAndWithdraw, amnt has left acct[from] and Deposit has not yet added it to acct[to], so the sum is short while the transfer is in flight." },
+  { title: "One atomic step, parallel assignment",
+    goal: "Fix attempt: check, debit and credit in a single step, both writes at once.",
+    py: ["def wire(acct, from_, to, amnt):",
+         "    with atomic():                  # CheckAndWithdrawAndDeposit",
+         "        if acct[from_] < amnt: return",
+         "        acct[from_], acct[to] = acct[from_] - amnt, acct[to] + amnt"],
+    caption: "from = to. Both right-hand sides read the old balance, so the credit overwrites the debit. No concurrency needed." },
+  { title: "One atomic step, sequential update",
+    goal: "Same single step, but the credit is applied to the result of the debit.",
+    py: ["def wire(acct, from_, to, amnt):",
+         "    with atomic():                  # CheckAndWithdrawAndDeposit",
+         "        if acct[from_] < amnt: return",
+         "        acct[from_] -= amnt",
+         "        acct[to] += amnt"],
+    caption: "The credit reads the debited value (@ in EXCEPT), so a self-transfer leaves the balance unchanged." },
+];
+
+const FORMULA = {
+  NoOverdrafts: "∀ p ∈ People : acct[p] ≥ 0",
+  MoneyConservation: "total_0 = SumOver(acct, People)",
+};
+const SCOPE = "Init: acct ∈ [People → 1..10], amnt ∈ 1..5, from, to ∈ People, 2 processes";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fmt = n => n == null ? "?" : n.toLocaleString("en-US");
+
+/* The algorithm block of the step file, without its opening and closing lines. */
+function plusCal(i) {
+  return TLC[i].algorithm.split("\n").filter(l => !/^\(\* --algorithm|^end algorithm/.test(l));
+}
+
+/* Marks the lines of `cur` that are not part of the LCS with `prev`. */
+function added(prev, cur) {
+  if (!prev) return cur.map(() => false);
+  const n = prev.length, m = cur.length;
+  const L = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let a = n - 1; a >= 0; a--)
+    for (let b = m - 1; b >= 0; b--)
+      L[a][b] = prev[a] === cur[b] ? L[a + 1][b + 1] + 1 : Math.max(L[a + 1][b], L[a][b + 1]);
+  const out = new Array(m).fill(true);
+  for (let a = 0, b = 0; a < n && b < m;) {
+    if (prev[a] === cur[b]) { out[b] = false; a++; b++; }
+    else if (L[a + 1][b] >= L[a][b + 1]) a++;
+    else b++;
+  }
+  return out;
+}
+
+function highlightPy(line) {
+  if (line === Y) return `<span class="yield">${esc(line)}</span>`;
+  const i = line.indexOf("#");
+  const code = i < 0 ? line : line.slice(0, i), cm = i < 0 ? "" : line.slice(i);
+  return esc(code).replace(/\b(def|with|if|return)\b/g, '<span class="kw">$1</span>') + (cm ? `<span class="cm">${esc(cm)}</span>` : "");
+}
+function highlightTla(line) {
+  const m = line.match(/^(\s*)(\w+):$/);
+  if (m) return `${m[1]}<span class="kw">${esc(m[2])}:</span>`;
+  return esc(line);
+}
+function codeHtml(lines, marks, hl) {
+  return lines.map((l, k) => `<span class="ln ${marks[k] ? "add" : ""}">${hl(l)}</span>`).join("");
+}
+
+function traceTable(i) {
+  const d = TLC[i], t = d.trace;
+  const sum = d.invariants.includes("MoneyConservation");
+  const total0 = sum ? Number(t[0].total_0) : null;
+  const rows = t.map((s, k) => {
+    const who = k === 0 ? "" : s.pc.findIndex((x, j) => x !== t[k - 1].pc[j]) + 1;
+    const total = s.acct.alice + s.acct.bob;
+    const cells = PEOPLE.map(p => `<td class="num ${s.acct[p] < 0 ? "bad" : ""}">${s.acct[p]}</td>`).join("");
+    const sumCell = sum ? `<td class="num ${total !== total0 ? "bad" : ""}">${total}</td>` : "";
+    return `<tr><td>${k + 1}</td><td>${k === 0 ? "Init" : `${esc(s.action)}(${who})`}</td>${cells}${sumCell}<td>${esc(s.pc.join(", "))}</td></tr>`;
+  }).join("");
+  const s0 = t[0];
+  const setup = [0, 1].map(j => `<span>process ${j + 1}: from=${s0.from[j]} to=${s0.to[j]} amnt=${s0.amnt[j]}${s0.from[j] === s0.to[j] ? " (self-transfer)" : ""}</span>`).join("");
+  return `<div class="setup">${setup}${sum ? `<span>total_0=${total0}</span>` : ""}</div>
+    <div class="trace"><table>
+      <thead><tr><th>state</th><th>action (process)</th><th class="num">acct[alice]</th><th class="num">acct[bob]</th>${sum ? '<th class="num">sum</th>' : ""}<th>pc</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>`;
+}
+
+let step = 0;
+function render() {
+  const d = STEPS[step], data = TLC[step];
+  $("nav").innerHTML = `<button class="arrow" data-go="${step - 1}" ${step === 0 ? "disabled" : ""} aria-label="Previous step">←</button>`
+    + STEPS.map((_, i) => `<button class="dot" data-go="${i}" ${i === step ? 'aria-current="step"' : ""}>${i + 1}</button>`).join("")
+    + `<button class="arrow" data-go="${step + 1}" ${step === STEPS.length - 1 ? "disabled" : ""} aria-label="Next step">→</button>`;
+
+  $("eyebrow").textContent = `Step ${step + 1} of ${STEPS.length} · ${data.name}.tla`;
+  $("title").textContent = d.title;
+  $("goal").textContent = d.goal;
+
+  const pyMarks = added(step > 0 ? STEPS[step - 1].py : null, d.py);
+  $("py").innerHTML = codeHtml(d.py, pyMarks, highlightPy);
+  $("legendPy").textContent = step === 0 ? "" : pyMarks.some(Boolean) ? `changed since step ${step}` : "unchanged";
+
+  const tla = plusCal(step);
+  const tlaMarks = added(step > 0 ? plusCal(step - 1) : null, tla);
+  $("tla").innerHTML = codeHtml(tla, tlaMarks, highlightTla);
+  $("tlaName").textContent = "PlusCal, as model checked";
+  $("legendTla").textContent = step > 0 && tlaMarks.some(Boolean) ? `changed since step ${step}` : "";
+
+  const prevInv = step > 0 ? TLC[step - 1].invariants : data.invariants;
+  $("inv").innerHTML = data.invariants.map(r =>
+    `<div><b>${r}</b><span>${esc(FORMULA[r])}</span>${prevInv.includes(r) ? "" : '<span class="new">NEW</span>'}</div>`).join("");
+
+  const bad = !!data.violated;
+  $("result").innerHTML = `<h3><span>TLC result</span></h3>
+    <div class="verdict ${bad ? "bad" : "good"}">
+      <div class="head">${bad ? `Error: Invariant ${esc(data.violated)} is violated.` : "Model checking completed. No error has been found."}</div>
+      <div>${fmt(data.generated)} states generated, ${fmt(data.distinct)} distinct, depth ${data.depth}.</div>
+      <div class="dim">${esc(SCOPE)}</div>
+      ${bad ? '<div class="dim">Breadth-first search, so this is a shortest counterexample:</div>' : ""}
+    </div>
+    ${bad ? traceTable(step) : ""}
+    <div class="caption">${esc(d.caption)}</div>`;
+}
+
+function go(i) { if (i >= 0 && i < STEPS.length) { step = i; render(); } }
+document.addEventListener("click", e => {
+  const b = e.target.closest("button[data-go]");
+  if (b && !b.disabled) go(Number(b.dataset.go));
+});
+document.addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") go(step + 1);
+  else if (e.key === "ArrowLeft" || e.key === "PageUp") go(step - 1);
+  else return;
+  e.preventDefault();
+});
+render();
+</script>

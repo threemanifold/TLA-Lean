@@ -1,0 +1,19 @@
+[project]
+name = "tla-tasks"
+version = "0.1.0"
+description = "Python code + TLA+ model check + Lean proof, one property per task"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = [
+  "pytest>=8",
+  "hypothesis>=6",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["Tasks"]
+addopts = "-q"
+
+[tool.uv]
+package = false

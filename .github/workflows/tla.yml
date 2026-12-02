@@ -1,0 +1,31 @@
+name: TLA+ checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  tlc:
+    name: Model-check specs against their expectations
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      # Fails only when a result differs from its .expect file. Known
+      # violations show as warnings, and every trace is in the job summary.
+      - name: Run TLC
+        run: lib/tla/ci.sh
+      - name: Upload TLC output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tlc-output
+          path: |
+            lib/tla/generated/*.out
+            Tasks/*/tla/generated/*.out
+          if-no-files-found: ignore

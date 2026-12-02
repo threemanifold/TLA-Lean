@@ -1,0 +1,6 @@
+name = "EventSourcing"
+defaultTargets = ["EventSourcing"]
+
+[[lean_lib]]
+name = "EventSourcing"
+globs = ["EventSourcing.+"]

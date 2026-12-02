@@ -1,0 +1,31 @@
+# Expected TLC results for LoyaltyPoints.tla, handler v0 (naive).
+# This is the baseline: a VIOLATED line is a known bug, not a test failure.
+# Run: lib/tla/expect.sh Tasks/LoyaltyPoints/tla/LoyaltyPoints.tla Tasks/LoyaltyPoints/tla/LoyaltyPoints.expect
+defaults Events={o1,o2} Points=1 MaxDeliveries=2 MaxCrashes=0 Duplicates=FALSE Zombies=FALSE
+
+# No faults: v0 is correct when every event is delivered once.
+OK       INVARIANT AtMostOnceCredit
+OK       INVARIANT SettledBalance
+OK       INVARIANT SettledRewarded
+
+# Crash between credit and mark, then redelivery: credited twice.
+VIOLATED INVARIANT AtMostOnceCredit MaxCrashes=1
+VIOLATED INVARIANT SettledBalance   MaxCrashes=1
+OK       INVARIANT SettledRewarded  MaxCrashes=1
+
+# Same crash with no retry left: credited once, never marked.
+OK       INVARIANT AtMostOnceCredit MaxCrashes=1 MaxDeliveries=1
+VIOLATED INVARIANT SettledBalance   MaxCrashes=1 MaxDeliveries=1
+
+# Duplicate delivery, sequential or concurrent: credited twice.
+VIOLATED INVARIANT AtMostOnceCredit Duplicates=TRUE
+VIOLATED INVARIANT SettledBalance   Duplicates=TRUE
+OK       INVARIANT SettledRewarded  Duplicates=TRUE
+
+# Zombie: timed out, redelivered, both runs credit.
+VIOLATED INVARIANT AtMostOnceCredit Zombies=TRUE
+VIOLATED INVARIANT SettledBalance   Zombies=TRUE
+OK       INVARIANT SettledRewarded  Zombies=TRUE
+
+# Liveness (nightly): every order is rewarded or its event dropped.
+OK       PROPERTY EventuallyRewarded Events={o1} MaxCrashes=1 Duplicates=TRUE Zombies=TRUE
