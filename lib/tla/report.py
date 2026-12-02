@@ -80,6 +80,10 @@ def escape(msg: str) -> str:  # workflow-command message escaping
     return msg.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
 
 
+def escape_prop(value: str) -> str:  # property values (file, title): also , and :
+    return escape(value).replace(",", "%2C").replace(":", "%3A")
+
+
 def annotate(rows: list[Row]) -> None:
     for r in rows:
         if not r.matches:
@@ -88,7 +92,7 @@ def annotate(rows: list[Row]) -> None:
                 msg += "\n" + trace(r.out)
             print(
                 f"::error file={r.spec},line={definition_line(r.spec, r.name)},"
-                f"title={r.name}: expected {r.expected}, got {r.got}::{escape(msg)}"
+                f"title={escape_prop(f'{r.name}: expected {r.expected}, got {r.got}')}::{escape(msg)}"
             )
     known: dict[tuple[str, str], list[str]] = defaultdict(list)
     for r in rows:
@@ -97,7 +101,7 @@ def annotate(rows: list[Row]) -> None:
     for (spec, name), settings in known.items():
         print(
             f"::warning file={spec},line={definition_line(spec, name)},"
-            f"title=Known violation: {name}::"
+            f"title={escape_prop(f'Known violation: {name}')}::"
             + escape("Violated with: " + "; ".join(settings) + ". See the job summary for traces.")
         )
 
