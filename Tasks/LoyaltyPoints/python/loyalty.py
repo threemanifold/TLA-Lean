@@ -31,7 +31,7 @@ from dataclasses import dataclass
 
 from store import Increment, Store
 
-VARIANT = "transactional"
+VARIANT = "read_then_write"
 
 PAID = "PAID"
 REWARDED = "REWARDED"
