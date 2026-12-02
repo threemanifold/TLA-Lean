@@ -7,7 +7,8 @@
 (* on the same balance. One action per store call, in the code's order:   *)
 (*                                                                         *)
 (*   read    store.get(order)                    -> Read                  *)
-(*   credit  store.update(user, Increment)       -> Credit                *)
+(*   balance store.get(user)                     -> ReadBalance           *)
+(*   credit  store.update(user, old + points)    -> Credit                *)
 (*   mark    store.update(order, REWARDED)       -> Mark                  *)
 (*   return  the handler returns, Eventarc acks  -> Return                *)
 (*                                                                         *)
@@ -25,11 +26,12 @@ ASSUME Points \in Nat \ {0}
 VARIABLES
   balance,  \* users/u1.balance
   status,   \* orders/<o>.status
-  credits   \* ghost: how many times each order was credited. Not in the store;
+  credits,  \* ghost: how many times each order was credited. Not in the store;
             \* the balance alone cannot say which order was credited twice.
+  seen      \* per attempt: the balance it read (the local old_balance)
 
-dbVars == <<balance, status, credits>>
-vars   == <<attempts, crashes, balance, status, credits>>
+dbVars == <<balance, status, credits, seen>>
+vars   == <<attempts, crashes, balance, status, credits, seen>>
 
 OrderOf(a) == attempts[a].event
 
@@ -38,6 +40,7 @@ Init ==
   /\ balance = 0
   /\ status = [o \in Orders |-> "PAID"]
   /\ credits = [o \in Orders |-> 0]
+  /\ seen = [a \in AllAttemptIds |-> 0]
 
 -----------------------------------------------------------------------------
 (* The handler, v0. *)
@@ -45,22 +48,28 @@ Init ==
 Receive(o) == Deliver(o, "read") /\ UNCHANGED dbVars
 
 \* 1. Read the order. v0 does not look at what it read.
-Read(a) == Step(a, "read", "credit") /\ UNCHANGED dbVars
+Read(a) == Step(a, "read", "balance") /\ UNCHANGED dbVars
 
-\* 2. Credit the user. Atomic increment: no lost updates between orders.
+\* 2. Read the user's balance.
+ReadBalance(a) ==
+  /\ Step(a, "balance", "credit")
+  /\ seen' = [seen EXCEPT ![a] = balance]
+  /\ UNCHANGED <<balance, status, credits>>
+
+\* 3. Credit the user: write the balance read in step 2, plus the points.
 Credit(a) ==
   /\ Step(a, "credit", "mark")
-  /\ balance' = balance + Points
+  /\ balance' = seen[a] + Points
   /\ credits' = [credits EXCEPT ![OrderOf(a)] = @ + 1]
-  /\ UNCHANGED status
+  /\ UNCHANGED <<status, seen>>
 
-\* 3. Mark the order rewarded.
+\* 4. Mark the order rewarded.
 Mark(a) ==
   /\ Step(a, "mark", "return")
   /\ status' = [status EXCEPT ![OrderOf(a)] = "REWARDED"]
-  /\ UNCHANGED <<balance, credits>>
+  /\ UNCHANGED <<balance, credits, seen>>
 
-\* 4. Return normally: Eventarc acks.
+\* 5. Return normally: Eventarc acks.
 Return(a) == Respond(a, "return", TRUE) /\ UNCHANGED dbVars
 
 Done == Quiescent /\ UNCHANGED vars
@@ -69,6 +78,7 @@ Next ==
   \/ \E o \in Orders : Receive(o)
   \* One disjunct per step, over a constant set, so TLC names each step in traces.
   \/ \E a \in AllAttemptIds : Read(a)
+  \/ \E a \in AllAttemptIds : ReadBalance(a)
   \/ \E a \in AllAttemptIds : Credit(a)
   \/ \E a \in AllAttemptIds : Mark(a)
   \/ \E a \in AllAttemptIds : Return(a)
@@ -81,7 +91,8 @@ FairSpec ==
   /\ Spec
   /\ \A o \in Orders : WF_vars(Receive(o))
   /\ \A a \in AllAttemptIds :
-       WF_vars(Read(a)) /\ WF_vars(Credit(a)) /\ WF_vars(Mark(a)) /\ WF_vars(Return(a))
+       /\ WF_vars(Read(a)) /\ WF_vars(ReadBalance(a)) /\ WF_vars(Credit(a))
+       /\ WF_vars(Mark(a)) /\ WF_vars(Return(a))
 
 -----------------------------------------------------------------------------
 (* Properties. *)
@@ -91,6 +102,7 @@ TypeOK ==
   /\ balance \in Nat
   /\ status \in [Orders -> {"PAID", "REWARDED"}]
   /\ credits \in [Orders -> Nat]
+  /\ seen \in [AllAttemptIds -> Nat]
 
 Rewarded == {o \in Orders : status[o] = "REWARDED"}
 
