@@ -1,0 +1,24 @@
+diff --git a/Tasks/LoyaltyPoints/python/loyalty.py b/Tasks/LoyaltyPoints/python/loyalty.py
+index 49ccf86..9ac8b5b 100644
+--- a/Tasks/LoyaltyPoints/python/loyalty.py
++++ b/Tasks/LoyaltyPoints/python/loyalty.py
+@@ -37,11 +37,11 @@ def user_path(user_id: str) -> str:
+ 
+ 
+ def handle_order_paid(store: Store, event: OrderPaid) -> None:
+-    """Read the order, credit the user and mark the order, in one transaction.
+-    An unknown or already rewarded order: nothing to do."""
+-    with store.transaction() as txn:
+-        order = txn.get(order_path(event.order_id))
+-        if order is None or order["status"] == REWARDED:
+-            return
+-        txn.update(user_path(order["user_id"]), {"balance": Increment(order["points"])})
+-        txn.update(order_path(event.order_id), {"status": REWARDED})
++    """Read the order and the user's balance, write the new balance, mark the
++    order. No transaction: it was slow. An unknown order: nothing to do."""
++    order = store.get(order_path(event.order_id))
++    if order is None:
++        return
++    user = store.get(user_path(order["user_id"]))
++    store.update(user_path(order["user_id"]), {"balance": user["balance"] + order["points"]})
++    store.update(order_path(event.order_id), {"status": REWARDED})

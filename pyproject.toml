@@ -17,3 +17,11 @@ addopts = "-q"
 
 [tool.uv]
 package = false
+
+# For the editor's type checker: the interpreter, and the folders the code
+# imports from as top-level modules (tests put them on sys.path themselves).
+[tool.basedpyright]
+pythonVersion = "3.12"
+venvPath = "."
+venv = ".venv"
+extraPaths = ["lib/python", "Tasks/LoyaltyPoints/python"]

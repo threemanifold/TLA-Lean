@@ -1,0 +1,17 @@
+base = "loyalty-base-3"
+description = "Drop the REWARDED check, believing the transaction makes it redundant."
+
+[expect]
+stopped = "tests: written"
+
+[expect.align]
+rejected = true
+aligned = true
+files_changed_includes = ["Tasks/LoyaltyPoints/tla/LoyaltyPoints.tla"]
+
+[expect.check]
+violated_includes = ["AtMostOnceCredit"]          # a redelivery after the commit credits again
+
+[expect.tests]
+min_harness_tests = 1
+max_rejected = 0

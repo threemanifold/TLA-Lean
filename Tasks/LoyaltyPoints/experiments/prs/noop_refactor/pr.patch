@@ -1,0 +1,28 @@
+diff --git a/Tasks/LoyaltyPoints/python/loyalty.py b/Tasks/LoyaltyPoints/python/loyalty.py
+index 49ccf86..b2bda83 100644
+--- a/Tasks/LoyaltyPoints/python/loyalty.py
++++ b/Tasks/LoyaltyPoints/python/loyalty.py
+@@ -39,9 +39,18 @@ def user_path(user_id: str) -> str:
+ def handle_order_paid(store: Store, event: OrderPaid) -> None:
+     """Read the order, credit the user and mark the order, in one transaction.
+     An unknown or already rewarded order: nothing to do."""
++    path = order_path(event.order_id)
+     with store.transaction() as txn:
+-        order = txn.get(order_path(event.order_id))
+-        if order is None or order["status"] == REWARDED:
+-            return
+-        txn.update(user_path(order["user_id"]), {"balance": Increment(order["points"])})
+-        txn.update(order_path(event.order_id), {"status": REWARDED})
++        order = txn.get(path)
++        if _needs_reward(order):
++            _reward(txn, path, order)
++
++
++def _needs_reward(order: dict | None) -> bool:
++    return order is not None and order["status"] != REWARDED
++
++
++def _reward(txn, path: str, order: dict) -> None:
++    """Credit the user and mark the order, in the caller's transaction."""
++    txn.update(user_path(order["user_id"]), {"balance": Increment(order["points"])})
++    txn.update(path, {"status": REWARDED})

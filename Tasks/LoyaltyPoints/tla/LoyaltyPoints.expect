@@ -1,8 +1,9 @@
-# What must hold for LoyaltyPoints.tla. Any VIOLATED result fails CI.
-# The variant under check is VARIANT in python/loyalty.py: flip it there.
+# What must hold for LoyaltyPoints.tla. A result that differs from its
+# expectation fails CI; VIOLATED rows are known problems, reported as warnings.
+# When the code changes, trace validation (check_traces.sh) says whether the
+# model still follows it. The requirement lines below stay as they are.
 # Run: lib/tla/expect.sh Tasks/LoyaltyPoints/tla/LoyaltyPoints.tla Tasks/LoyaltyPoints/tla/LoyaltyPoints.expect
-defaults Events={o1,o2} Points=1 MaxDeliveries=2 MaxCrashes=0 Duplicates=FALSE Zombies=FALSE
-bind Variant ../python/loyalty.py VARIANT
+defaults Events={o1,o2} Points=1 MaxDeliveries=2 MaxCrashes=0 Duplicates=FALSE Zombies=FALSE RetryForever=FALSE Placing="given" MaxOrderCrashes=0
 
 # No faults.
 OK INVARIANT AtMostOnceCredit
@@ -31,3 +32,23 @@ OK INVARIANT SettledRewarded  Zombies=TRUE
 
 # Liveness: every order is rewarded or its event dropped, whatever happens.
 OK PROPERTY EventuallyRewarded Events={o1} MaxCrashes=1 Duplicates=TRUE Zombies=TRUE
+
+# Liveness with no retry budget: nothing is dropped, so every order must be
+# rewarded. A handler that keeps failing on retries loops forever here.
+OK PROPERTY EventuallyRewarded Events={o1} MaxDeliveries=1 MaxCrashes=1 RetryForever=TRUE
+
+# The Orders service: it stores the order, then publishes OrderPaid
+# (python/services/orders.py). The rows above take both done before anything
+# happens (Placing="given"); these model the service, and its death between
+# the two steps.
+OK INVARIANT AtMostOnceCredit Placing="store_then_publish"
+OK INVARIANT SettledBalance   Placing="store_then_publish"
+OK INVARIANT SettledRewarded  Placing="store_then_publish"
+OK INVARIANT AtMostOnceCredit Placing="store_then_publish" MaxOrderCrashes=1
+OK INVARIANT SettledBalance   Placing="store_then_publish" MaxOrderCrashes=1
+# Known: if the service dies after storing the order, OrderPaid is never
+# published and the order is never rewarded, whatever the handler does. The
+# fix (a sweeper that publishes stored, unpublished orders) is the Orders
+# team's; these rows say the model sees the problem.
+VIOLATED INVARIANT SettledRewarded  Placing="store_then_publish" MaxOrderCrashes=1
+VIOLATED PROPERTY EventuallyRewarded Events={o1} Placing="store_then_publish" MaxOrderCrashes=1

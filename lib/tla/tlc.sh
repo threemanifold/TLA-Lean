@@ -7,6 +7,7 @@
 # TypeOK is always checked too. Modules in lib/tla (Eventarc, ...) resolve
 # from any spec directory. TLC reports deadlock: specs add a terminating step.
 #
+# TLC_WORKERS=1 gives shortest counterexamples (several workers may not).
 # Writes generated/<tag>.cfg and .out next to the spec.
 # Prints one line, "<tag>: OK | VIOLATED | ERROR ...", and exits 0, 1 or 2.
 set -e
@@ -38,7 +39,7 @@ INVARIANT TypeOK
 $kind $name
 CFG
 
-java -XX:+UseParallelGC -DTLA-Library="$lib" -cp "$jar" tlc2.TLC -workers auto \
+java -XX:+UseParallelGC -DTLA-Library="$lib" -cp "$jar" tlc2.TLC -workers "${TLC_WORKERS:-auto}" \
   -metadir "generated/states/$tag" -config "$cfg" "$module.tla" > "$out" 2>&1 || true
 
 if grep -q "No error has been found" "$out"; then

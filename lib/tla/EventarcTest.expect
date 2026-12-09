@@ -1,5 +1,5 @@
 # Expected results for EventarcTest.tla. Run: lib/tla/test.sh
-defaults Events={e1,e2} MaxDeliveries=2 MaxCrashes=1 Duplicates=FALSE Zombies=FALSE AlwaysOk=TRUE
+defaults Events={e1,e2} MaxDeliveries=2 MaxCrashes=1 Duplicates=FALSE Zombies=FALSE RetryForever=FALSE AlwaysOk=TRUE
 
 # The library's own guarantees hold, with no faults and with all of them.
 OK INVARIANT NoOverlapWithoutFaults AlwaysOk=FALSE

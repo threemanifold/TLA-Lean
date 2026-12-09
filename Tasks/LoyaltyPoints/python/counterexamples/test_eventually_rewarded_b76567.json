@@ -1,0 +1,368 @@
+{
+ "property": "EventuallyRewarded",
+ "kind": "PROPERTY",
+ "constants": {
+  "Events": [
+   "o1"
+  ],
+  "Points": 1,
+  "MaxDeliveries": 1,
+  "MaxCrashes": 1,
+  "Duplicates": false,
+  "Zombies": false,
+  "RetryForever": true
+ },
+ "tlc_out": "Tasks/LoyaltyPoints/tla/generated/LoyaltyPoints_EventuallyRewarded_Eventso1Points1MaxDeliveries1MaxCrashes1DuplicatesFALSEZombiesFALSERetryForeverTRUEVariantclaim.out",
+ "loop": [
+  6,
+  9
+ ],
+ "schedule": [
+  {
+   "move": [
+    "deliver",
+    "o1"
+   ],
+   "label": null
+  },
+  {
+   "move": [
+    "step",
+    1
+   ],
+   "label": "Txn"
+  },
+  {
+   "move": [
+    "crash",
+    1
+   ],
+   "label": null
+  },
+  {
+   "move": [
+    "deliver",
+    "o1"
+   ],
+   "label": null
+  },
+  {
+   "move": [
+    "step",
+    1
+   ],
+   "label": "Txn"
+  },
+  {
+   "move": [
+    "step",
+    1
+   ],
+   "label": "Raise"
+  },
+  {
+   "move": [
+    "deliver",
+    "o1"
+   ],
+   "label": null
+  },
+  {
+   "move": [
+    "step",
+    1
+   ],
+   "label": "Txn"
+  },
+  {
+   "move": [
+    "step",
+    1
+   ],
+   "label": "Raise"
+  }
+ ],
+ "trace": {
+  "constants": {
+   "Events": [
+    "o1"
+   ],
+   "MaxDeliveries": 1,
+   "MaxCrashes": 1,
+   "Duplicates": false,
+   "Zombies": false,
+   "RetryForever": true,
+   "Points": 1
+  },
+  "init": {
+   "balance": 0,
+   "status": {
+    "o1": "PAID"
+   },
+   "attempts": [],
+   "crashes": 0
+  },
+  "steps": [
+   {
+    "action": "Receive",
+    "attempt": 1,
+    "during": [],
+    "move": [
+     "deliver",
+     "o1"
+    ],
+    "enabled": [
+     [
+      "deliver",
+      "o1"
+     ]
+    ],
+    "event": "o1",
+    "state": {
+     "balance": 0,
+     "status": {
+      "o1": "PAID"
+     },
+     "attempts": [
+      [
+       "o1",
+       "running"
+      ]
+     ],
+     "crashes": 0
+    }
+   },
+   {
+    "action": "Txn",
+    "attempt": 1,
+    "move": [
+     "step",
+     1
+    ],
+    "enabled": [
+     [
+      "step",
+      1
+     ],
+     [
+      "crash",
+      1
+     ]
+    ],
+    "state": {
+     "balance": 0,
+     "status": {
+      "o1": "PROCESSING"
+     },
+     "attempts": [
+      [
+       "o1",
+       "running"
+      ]
+     ],
+     "crashes": 0
+    }
+   },
+   {
+    "action": "Crash",
+    "attempt": 1,
+    "at": "Txn",
+    "move": [
+     "crash",
+     1
+    ],
+    "enabled": [
+     [
+      "step",
+      1
+     ],
+     [
+      "crash",
+      1
+     ]
+    ],
+    "state": {
+     "balance": 0,
+     "status": {
+      "o1": "PROCESSING"
+     },
+     "attempts": [
+      [
+       "o1",
+       "dead"
+      ]
+     ],
+     "crashes": 1
+    }
+   },
+   {
+    "action": "Receive",
+    "attempt": 1,
+    "during": [],
+    "move": [
+     "deliver",
+     "o1"
+    ],
+    "enabled": [
+     [
+      "deliver",
+      "o1"
+     ]
+    ],
+    "event": "o1",
+    "state": {
+     "balance": 0,
+     "status": {
+      "o1": "PROCESSING"
+     },
+     "attempts": [
+      [
+       "o1",
+       "running"
+      ]
+     ],
+     "crashes": 1
+    }
+   },
+   {
+    "action": "Txn",
+    "attempt": 1,
+    "move": [
+     "step",
+     1
+    ],
+    "enabled": [
+     [
+      "step",
+      1
+     ]
+    ],
+    "state": {
+     "balance": 0,
+     "status": {
+      "o1": "PROCESSING"
+     },
+     "attempts": [
+      [
+       "o1",
+       "running"
+      ]
+     ],
+     "crashes": 1
+    }
+   },
+   {
+    "action": "Raise",
+    "attempt": 1,
+    "move": [
+     "step",
+     1
+    ],
+    "enabled": [
+     [
+      "step",
+      1
+     ]
+    ],
+    "state": {
+     "balance": 0,
+     "status": {
+      "o1": "PROCESSING"
+     },
+     "attempts": [
+      [
+       "o1",
+       "failed"
+      ]
+     ],
+     "crashes": 1
+    }
+   },
+   {
+    "action": "Receive",
+    "attempt": 1,
+    "during": [],
+    "move": [
+     "deliver",
+     "o1"
+    ],
+    "enabled": [
+     [
+      "deliver",
+      "o1"
+     ]
+    ],
+    "event": "o1",
+    "state": {
+     "balance": 0,
+     "status": {
+      "o1": "PROCESSING"
+     },
+     "attempts": [
+      [
+       "o1",
+       "running"
+      ]
+     ],
+     "crashes": 1
+    }
+   },
+   {
+    "action": "Txn",
+    "attempt": 1,
+    "move": [
+     "step",
+     1
+    ],
+    "enabled": [
+     [
+      "step",
+      1
+     ]
+    ],
+    "state": {
+     "balance": 0,
+     "status": {
+      "o1": "PROCESSING"
+     },
+     "attempts": [
+      [
+       "o1",
+       "running"
+      ]
+     ],
+     "crashes": 1
+    }
+   },
+   {
+    "action": "Raise",
+    "attempt": 1,
+    "move": [
+     "step",
+     1
+    ],
+    "enabled": [
+     [
+      "step",
+      1
+     ]
+    ],
+    "state": {
+     "balance": 0,
+     "status": {
+      "o1": "PROCESSING"
+     },
+     "attempts": [
+      [
+       "o1",
+       "failed"
+      ]
+     ],
+     "crashes": 1
+    }
+   }
+  ],
+  "quiescent": false,
+  "dropped": []
+ }
+}

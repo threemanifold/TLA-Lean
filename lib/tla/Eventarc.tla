@@ -4,7 +4,8 @@
 (*                                                                         *)
 (* What Eventarc (Pub/Sub push underneath) promises, and what it does not: *)
 (*   - at-least-once: an event is delivered until a delivery is acked,     *)
-(*     or until the retry budget runs out and the event is dropped;        *)
+(*     or until the retry budget runs out and the event is dropped; or,    *)
+(*     with no budget, until acked however long it takes (RetryForever);   *)
 (*   - no ordering between events;                                         *)
 (*   - duplicates: rarely, an event is redelivered although a delivery     *)
 (*     is still running or was already acked (knob Duplicates);            *)
@@ -15,7 +16,11 @@
 (*                                                                         *)
 (* One delivery is an "attempt". The library keeps every attempt in the    *)
 (* sequence `attempts`, with the handler's program counter `pc` in it, so  *)
-(* a handler spec only writes its steps:                                   *)
+(* a handler spec only writes its steps. With RetryForever an attempt     *)
+(* that is over and failed gives its slot to the next delivery of its      *)
+(* event, so the state stays finite and endless retries show up as a       *)
+(* cycle, which liveness checking can find.                                *)
+(*                                                                         *)
 (*                                                                         *)
 (*   EXTENDS Eventarc                                                      *)
 (*   Receive(e)  == Deliver(e, "read")  /\ UNCHANGED db                    *)
@@ -35,18 +40,22 @@ EXTENDS Naturals, Sequences, FiniteSets
 
 CONSTANTS
   Events,         \* the events published, each delivered at least once
-  MaxDeliveries,  \* deliveries per event before it is dropped (retry budget, and the model's bound)
+  MaxDeliveries,  \* deliveries per event before it is dropped (retry budget, and the model's bound);
+                  \* with RetryForever, the attempts of an event kept at once
   MaxCrashes,     \* attempts that may die mid-run, in total
   Duplicates,     \* may an event be redelivered while running or after ack?
-  Zombies         \* may a timed-out attempt keep running after its redelivery?
+  Zombies,        \* may a timed-out attempt keep running after its redelivery?
+  RetryForever    \* no retry budget: a failed event is retried until acked
 
 ASSUME /\ MaxDeliveries \in Nat \ {0}
        /\ MaxCrashes \in Nat
        /\ Duplicates \in BOOLEAN
        /\ Zombies \in BOOLEAN
+       /\ RetryForever \in BOOLEAN
 
 VARIABLES
   attempts,  \* Seq of [event, status, pc], one per delivery, in delivery order
+             \* (with RetryForever, one per slot: see Deliver)
   crashes    \* crashes used so far
 
 eventarcVars == <<attempts, crashes>>
@@ -75,12 +84,15 @@ Active(a)   == a \in AttemptIds /\ attempts[a].status \in {"running", "zombie"}
 InFlight(e) == \E a \in AttemptsOf(e) : attempts[a].status = "running"
 Acked(e)    == \E a \in AttemptsOf(e) : attempts[a].status = "acked"
 \* Out of retries: Eventarc will never deliver e again, and nobody acked it.
-Dropped(e)  == ~Acked(e) /\ ~InFlight(e) /\ Deliveries(e) = MaxDeliveries
+Dropped(e)  == ~RetryForever /\ ~Acked(e) /\ ~InFlight(e) /\ Deliveries(e) = MaxDeliveries
 \* Eventarc has its final answer for e (zombies of e may still be running).
 Settled(e)  == Acked(e) \/ Dropped(e)
 
+\* RetryForever: attempts of e that are over and failed; their slots can be reused.
+Reusable(e) == {a \in AttemptsOf(e) : attempts[a].status \in {"failed", "late", "dead"}}
+
 CanDeliver(e) ==
-  /\ Deliveries(e) < MaxDeliveries
+  /\ Deliveries(e) < MaxDeliveries \/ (RetryForever /\ Reusable(e) # {})
   /\ \/ Deliveries(e) = 0                  \* first delivery
      \/ ~Acked(e) /\ ~InFlight(e)          \* retry after a failure
      \/ Duplicates                         \* spurious redelivery
@@ -93,10 +105,15 @@ EventarcInit ==
   /\ attempts = <<>>
   /\ crashes = 0
 
-\* A new attempt of e, starting at handler label pc0.
+\* A new attempt of e, starting at handler label pc0. It gets a new slot
+\* while e has fewer than MaxDeliveries; after that (RetryForever only) the
+\* lowest reusable slot of e, whose old attempt is forgotten.
 Deliver(e, pc0) ==
   /\ CanDeliver(e)
-  /\ attempts' = Append(attempts, [event |-> e, status |-> "running", pc |-> pc0])
+  /\ LET new  == [event |-> e, status |-> "running", pc |-> pc0]
+         slot == CHOOSE a \in Reusable(e) : \A b \in Reusable(e) : a <= b
+     IN  attempts' = IF Deliveries(e) < MaxDeliveries THEN Append(attempts, new)
+                     ELSE [attempts EXCEPT ![slot] = new]
   /\ UNCHANGED crashes
 
 \* Attempt a moves from label `from` to label `to`.

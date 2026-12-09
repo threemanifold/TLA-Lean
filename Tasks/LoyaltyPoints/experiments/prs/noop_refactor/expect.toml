@@ -1,0 +1,13 @@
+base = "loyalty-base-3"
+description = "A refactor of the transactional handler: helpers extracted, same store calls. Nothing should happen."
+
+[expect]
+stopped = "check: all as expected"
+max_cost_usd = 0                                  # no agent is called
+
+[expect.align]
+rejected = false
+files_changed = []
+
+[expect.check]
+violated = []

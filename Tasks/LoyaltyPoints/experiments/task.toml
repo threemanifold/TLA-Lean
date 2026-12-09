@@ -1,0 +1,7 @@
+# How lib/experiments/run.py runs this task's pipeline, from the repo root.
+command = ["uv", "run", "--quiet", "Tasks/LoyaltyPoints/pipeline.py", "--base", "{base}", "--report", "{report}"]
+# Ignored files worth keeping with each run: the test agent's logs, rejected tests.
+collect = ["Tasks/LoyaltyPoints/python/generated/conventional/*"]
+# The model as the run left it, whole.
+keep = ["Tasks/LoyaltyPoints/tla/LoyaltyPoints.tla", "Tasks/LoyaltyPoints/tla/LoyaltyPoints.expect",
+        "Tasks/LoyaltyPoints/python/sim.py"]

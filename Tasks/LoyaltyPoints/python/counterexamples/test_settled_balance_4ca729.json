@@ -1,0 +1,919 @@
+{
+ "property": "SettledBalance",
+ "constants": {
+  "Events": [
+   "o1",
+   "o2"
+  ],
+  "Points": 1,
+  "MaxDeliveries": 2,
+  "MaxCrashes": 0,
+  "Duplicates": true,
+  "Zombies": false
+ },
+ "tlc_out": "Tasks/LoyaltyPoints/tla/generated/LoyaltyPoints_SettledBalance_Eventso1o2Points1MaxDeliveries2MaxCrashes0DuplicatesTRUEZombiesFALSEVariantreadthenwrite.out",
+ "schedule": [
+  {
+   "move": [
+    "deliver",
+    "o1"
+   ],
+   "label": null
+  },
+  {
+   "move": [
+    "deliver",
+    "o1"
+   ],
+   "label": null
+  },
+  {
+   "move": [
+    "deliver",
+    "o2"
+   ],
+   "label": null
+  },
+  {
+   "move": [
+    "deliver",
+    "o2"
+   ],
+   "label": null
+  },
+  {
+   "move": [
+    "step",
+    1
+   ],
+   "label": "Read"
+  },
+  {
+   "move": [
+    "step",
+    2
+   ],
+   "label": "Read"
+  },
+  {
+   "move": [
+    "step",
+    3
+   ],
+   "label": "Read"
+  },
+  {
+   "move": [
+    "step",
+    4
+   ],
+   "label": "Read"
+  },
+  {
+   "move": [
+    "step",
+    1
+   ],
+   "label": "ReadBalance"
+  },
+  {
+   "move": [
+    "step",
+    2
+   ],
+   "label": "ReadBalance"
+  },
+  {
+   "move": [
+    "step",
+    3
+   ],
+   "label": "ReadBalance"
+  },
+  {
+   "move": [
+    "step",
+    4
+   ],
+   "label": "ReadBalance"
+  },
+  {
+   "move": [
+    "step",
+    1
+   ],
+   "label": "Credit"
+  },
+  {
+   "move": [
+    "step",
+    2
+   ],
+   "label": "Credit"
+  },
+  {
+   "move": [
+    "step",
+    3
+   ],
+   "label": "Credit"
+  },
+  {
+   "move": [
+    "step",
+    4
+   ],
+   "label": "Credit"
+  },
+  {
+   "move": [
+    "step",
+    1
+   ],
+   "label": "Mark"
+  },
+  {
+   "move": [
+    "step",
+    2
+   ],
+   "label": "Mark"
+  },
+  {
+   "move": [
+    "step",
+    3
+   ],
+   "label": "Mark"
+  },
+  {
+   "move": [
+    "step",
+    4
+   ],
+   "label": "Mark"
+  },
+  {
+   "move": [
+    "step",
+    1
+   ],
+   "label": "Return"
+  },
+  {
+   "move": [
+    "step",
+    2
+   ],
+   "label": "Return"
+  },
+  {
+   "move": [
+    "step",
+    3
+   ],
+   "label": "Return"
+  },
+  {
+   "move": [
+    "step",
+    4
+   ],
+   "label": "Return"
+  }
+ ],
+ "trace": {
+  "constants": {
+   "Events": [
+    "o1",
+    "o2"
+   ],
+   "MaxDeliveries": 2,
+   "MaxCrashes": 0,
+   "Duplicates": true,
+   "Zombies": false,
+   "Points": 1
+  },
+  "init": {
+   "balance": 0,
+   "status": {
+    "o1": "PAID",
+    "o2": "PAID"
+   },
+   "attempts": [],
+   "crashes": 0
+  },
+  "steps": [
+   {
+    "action": "Receive",
+    "attempt": 1,
+    "during": [],
+    "event": "o1",
+    "state": {
+     "balance": 0,
+     "status": {
+      "o1": "PAID",
+      "o2": "PAID"
+     },
+     "attempts": [
+      [
+       "o1",
+       "running"
+      ]
+     ],
+     "crashes": 0
+    }
+   },
+   {
+    "action": "Receive",
+    "attempt": 2,
+    "during": [
+     "Read"
+    ],
+    "event": "o1",
+    "state": {
+     "balance": 0,
+     "status": {
+      "o1": "PAID",
+      "o2": "PAID"
+     },
+     "attempts": [
+      [
+       "o1",
+       "running"
+      ],
+      [
+       "o1",
+       "running"
+      ]
+     ],
+     "crashes": 0
+    }
+   },
+   {
+    "action": "Receive",
+    "attempt": 3,
+    "during": [],
+    "event": "o2",
+    "state": {
+     "balance": 0,
+     "status": {
+      "o1": "PAID",
+      "o2": "PAID"
+     },
+     "attempts": [
+      [
+       "o1",
+       "running"
+      ],
+      [
+       "o1",
+       "running"
+      ],
+      [
+       "o2",
+       "running"
+      ]
+     ],
+     "crashes": 0
+    }
+   },
+   {
+    "action": "Receive",
+    "attempt": 4,
+    "during": [
+     "Read"
+    ],
+    "event": "o2",
+    "state": {
+     "balance": 0,
+     "status": {
+      "o1": "PAID",
+      "o2": "PAID"
+     },
+     "attempts": [
+      [
+       "o1",
+       "running"
+      ],
+      [
+       "o1",
+       "running"
+      ],
+      [
+       "o2",
+       "running"
+      ],
+      [
+       "o2",
+       "running"
+      ]
+     ],
+     "crashes": 0
+    }
+   },
+   {
+    "action": "Read",
+    "attempt": 1,
+    "state": {
+     "balance": 0,
+     "status": {
+      "o1": "PAID",
+      "o2": "PAID"
+     },
+     "attempts": [
+      [
+       "o1",
+       "running"
+      ],
+      [
+       "o1",
+       "running"
+      ],
+      [
+       "o2",
+       "running"
+      ],
+      [
+       "o2",
+       "running"
+      ]
+     ],
+     "crashes": 0
+    }
+   },
+   {
+    "action": "Read",
+    "attempt": 2,
+    "state": {
+     "balance": 0,
+     "status": {
+      "o1": "PAID",
+      "o2": "PAID"
+     },
+     "attempts": [
+      [
+       "o1",
+       "running"
+      ],
+      [
+       "o1",
+       "running"
+      ],
+      [
+       "o2",
+       "running"
+      ],
+      [
+       "o2",
+       "running"
+      ]
+     ],
+     "crashes": 0
+    }
+   },
+   {
+    "action": "Read",
+    "attempt": 3,
+    "state": {
+     "balance": 0,
+     "status": {
+      "o1": "PAID",
+      "o2": "PAID"
+     },
+     "attempts": [
+      [
+       "o1",
+       "running"
+      ],
+      [
+       "o1",
+       "running"
+      ],
+      [
+       "o2",
+       "running"
+      ],
+      [
+       "o2",
+       "running"
+      ]
+     ],
+     "crashes": 0
+    }
+   },
+   {
+    "action": "Read",
+    "attempt": 4,
+    "state": {
+     "balance": 0,
+     "status": {
+      "o1": "PAID",
+      "o2": "PAID"
+     },
+     "attempts": [
+      [
+       "o1",
+       "running"
+      ],
+      [
+       "o1",
+       "running"
+      ],
+      [
+       "o2",
+       "running"
+      ],
+      [
+       "o2",
+       "running"
+      ]
+     ],
+     "crashes": 0
+    }
+   },
+   {
+    "action": "ReadBalance",
+    "attempt": 1,
+    "state": {
+     "balance": 0,
+     "status": {
+      "o1": "PAID",
+      "o2": "PAID"
+     },
+     "attempts": [
+      [
+       "o1",
+       "running"
+      ],
+      [
+       "o1",
+       "running"
+      ],
+      [
+       "o2",
+       "running"
+      ],
+      [
+       "o2",
+       "running"
+      ]
+     ],
+     "crashes": 0
+    }
+   },
+   {
+    "action": "ReadBalance",
+    "attempt": 2,
+    "state": {
+     "balance": 0,
+     "status": {
+      "o1": "PAID",
+      "o2": "PAID"
+     },
+     "attempts": [
+      [
+       "o1",
+       "running"
+      ],
+      [
+       "o1",
+       "running"
+      ],
+      [
+       "o2",
+       "running"
+      ],
+      [
+       "o2",
+       "running"
+      ]
+     ],
+     "crashes": 0
+    }
+   },
+   {
+    "action": "ReadBalance",
+    "attempt": 3,
+    "state": {
+     "balance": 0,
+     "status": {
+      "o1": "PAID",
+      "o2": "PAID"
+     },
+     "attempts": [
+      [
+       "o1",
+       "running"
+      ],
+      [
+       "o1",
+       "running"
+      ],
+      [
+       "o2",
+       "running"
+      ],
+      [
+       "o2",
+       "running"
+      ]
+     ],
+     "crashes": 0
+    }
+   },
+   {
+    "action": "ReadBalance",
+    "attempt": 4,
+    "state": {
+     "balance": 0,
+     "status": {
+      "o1": "PAID",
+      "o2": "PAID"
+     },
+     "attempts": [
+      [
+       "o1",
+       "running"
+      ],
+      [
+       "o1",
+       "running"
+      ],
+      [
+       "o2",
+       "running"
+      ],
+      [
+       "o2",
+       "running"
+      ]
+     ],
+     "crashes": 0
+    }
+   },
+   {
+    "action": "Credit",
+    "attempt": 1,
+    "state": {
+     "balance": 1,
+     "status": {
+      "o1": "PAID",
+      "o2": "PAID"
+     },
+     "attempts": [
+      [
+       "o1",
+       "running"
+      ],
+      [
+       "o1",
+       "running"
+      ],
+      [
+       "o2",
+       "running"
+      ],
+      [
+       "o2",
+       "running"
+      ]
+     ],
+     "crashes": 0
+    }
+   },
+   {
+    "action": "Credit",
+    "attempt": 2,
+    "state": {
+     "balance": 1,
+     "status": {
+      "o1": "PAID",
+      "o2": "PAID"
+     },
+     "attempts": [
+      [
+       "o1",
+       "running"
+      ],
+      [
+       "o1",
+       "running"
+      ],
+      [
+       "o2",
+       "running"
+      ],
+      [
+       "o2",
+       "running"
+      ]
+     ],
+     "crashes": 0
+    }
+   },
+   {
+    "action": "Credit",
+    "attempt": 3,
+    "state": {
+     "balance": 1,
+     "status": {
+      "o1": "PAID",
+      "o2": "PAID"
+     },
+     "attempts": [
+      [
+       "o1",
+       "running"
+      ],
+      [
+       "o1",
+       "running"
+      ],
+      [
+       "o2",
+       "running"
+      ],
+      [
+       "o2",
+       "running"
+      ]
+     ],
+     "crashes": 0
+    }
+   },
+   {
+    "action": "Credit",
+    "attempt": 4,
+    "state": {
+     "balance": 1,
+     "status": {
+      "o1": "PAID",
+      "o2": "PAID"
+     },
+     "attempts": [
+      [
+       "o1",
+       "running"
+      ],
+      [
+       "o1",
+       "running"
+      ],
+      [
+       "o2",
+       "running"
+      ],
+      [
+       "o2",
+       "running"
+      ]
+     ],
+     "crashes": 0
+    }
+   },
+   {
+    "action": "Mark",
+    "attempt": 1,
+    "state": {
+     "balance": 1,
+     "status": {
+      "o1": "REWARDED",
+      "o2": "PAID"
+     },
+     "attempts": [
+      [
+       "o1",
+       "running"
+      ],
+      [
+       "o1",
+       "running"
+      ],
+      [
+       "o2",
+       "running"
+      ],
+      [
+       "o2",
+       "running"
+      ]
+     ],
+     "crashes": 0
+    }
+   },
+   {
+    "action": "Mark",
+    "attempt": 2,
+    "state": {
+     "balance": 1,
+     "status": {
+      "o1": "REWARDED",
+      "o2": "PAID"
+     },
+     "attempts": [
+      [
+       "o1",
+       "running"
+      ],
+      [
+       "o1",
+       "running"
+      ],
+      [
+       "o2",
+       "running"
+      ],
+      [
+       "o2",
+       "running"
+      ]
+     ],
+     "crashes": 0
+    }
+   },
+   {
+    "action": "Mark",
+    "attempt": 3,
+    "state": {
+     "balance": 1,
+     "status": {
+      "o1": "REWARDED",
+      "o2": "REWARDED"
+     },
+     "attempts": [
+      [
+       "o1",
+       "running"
+      ],
+      [
+       "o1",
+       "running"
+      ],
+      [
+       "o2",
+       "running"
+      ],
+      [
+       "o2",
+       "running"
+      ]
+     ],
+     "crashes": 0
+    }
+   },
+   {
+    "action": "Mark",
+    "attempt": 4,
+    "state": {
+     "balance": 1,
+     "status": {
+      "o1": "REWARDED",
+      "o2": "REWARDED"
+     },
+     "attempts": [
+      [
+       "o1",
+       "running"
+      ],
+      [
+       "o1",
+       "running"
+      ],
+      [
+       "o2",
+       "running"
+      ],
+      [
+       "o2",
+       "running"
+      ]
+     ],
+     "crashes": 0
+    }
+   },
+   {
+    "action": "Return",
+    "attempt": 1,
+    "state": {
+     "balance": 1,
+     "status": {
+      "o1": "REWARDED",
+      "o2": "REWARDED"
+     },
+     "attempts": [
+      [
+       "o1",
+       "acked"
+      ],
+      [
+       "o1",
+       "running"
+      ],
+      [
+       "o2",
+       "running"
+      ],
+      [
+       "o2",
+       "running"
+      ]
+     ],
+     "crashes": 0
+    }
+   },
+   {
+    "action": "Return",
+    "attempt": 2,
+    "state": {
+     "balance": 1,
+     "status": {
+      "o1": "REWARDED",
+      "o2": "REWARDED"
+     },
+     "attempts": [
+      [
+       "o1",
+       "acked"
+      ],
+      [
+       "o1",
+       "acked"
+      ],
+      [
+       "o2",
+       "running"
+      ],
+      [
+       "o2",
+       "running"
+      ]
+     ],
+     "crashes": 0
+    }
+   },
+   {
+    "action": "Return",
+    "attempt": 3,
+    "state": {
+     "balance": 1,
+     "status": {
+      "o1": "REWARDED",
+      "o2": "REWARDED"
+     },
+     "attempts": [
+      [
+       "o1",
+       "acked"
+      ],
+      [
+       "o1",
+       "acked"
+      ],
+      [
+       "o2",
+       "acked"
+      ],
+      [
+       "o2",
+       "running"
+      ]
+     ],
+     "crashes": 0
+    }
+   },
+   {
+    "action": "Return",
+    "attempt": 4,
+    "state": {
+     "balance": 1,
+     "status": {
+      "o1": "REWARDED",
+      "o2": "REWARDED"
+     },
+     "attempts": [
+      [
+       "o1",
+       "acked"
+      ],
+      [
+       "o1",
+       "acked"
+      ],
+      [
+       "o2",
+       "acked"
+      ],
+      [
+       "o2",
+       "acked"
+      ]
+     ],
+     "crashes": 0
+    }
+   }
+  ],
+  "quiescent": true,
+  "dropped": []
+ }
+}

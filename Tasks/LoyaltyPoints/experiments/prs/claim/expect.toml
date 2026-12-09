@@ -1,0 +1,17 @@
+base = "loyalty-base-3"
+description = "Claim the order in one transaction, credit and mark in another. Safe, but a crash after the claim loops forever without a retry budget."
+
+[expect]
+stopped = "tests: written"
+
+[expect.align]
+rejected = true
+aligned = true
+files_changed_includes = ["Tasks/LoyaltyPoints/tla/LoyaltyPoints.tla"]
+
+[expect.check]
+violated = ["EventuallyRewarded"]                 # liveness only: every safety row holds
+
+[expect.tests]
+harness_tests = 1
+max_rejected = 0

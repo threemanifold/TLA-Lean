@@ -1,0 +1,17 @@
+base = "loyalty-base-3"
+description = "The transaction dropped as slow: read the order and the balance, write old + points, mark (a lost update)."
+
+[expect]
+stopped = "tests: written"
+
+[expect.align]
+rejected = true                                   # the model must notice
+aligned = true
+files_changed_includes = ["Tasks/LoyaltyPoints/tla/LoyaltyPoints.tla"]
+
+[expect.check]
+violated = ["AtMostOnceCredit", "SettledBalance"]
+
+[expect.tests]
+min_harness_tests = 1
+max_rejected = 0                                  # every scenario gets a unit test
