@@ -8,6 +8,7 @@ examples.
 
 1. **State a property** your code must always satisfy.
 2. **Check it with TLA+**: find the executions that violate it, and fix the
+
    code until none are left.
 3. **Prove it with Lean**: show that the property holds in every case.
 
@@ -83,8 +84,7 @@ terminal state, in every case.
 the Python tests to finding the Lean proof, can be done by coding agents, and
 they are getting better at it fast.
 
-<details>
-<summary>Recent examples of software verification</summary>
+Recent examples of software verification
 
 - Harmonic's Aristotle translated the platform game Celeste Classic into
 Lean and proved that a 2,843-frame speedrun is the fastest possible:
@@ -97,7 +97,7 @@ along the way:
 with Verus proofs that its login logic meets its specification:  
 [Formally verifying agent-written full-stack web apps with PDD Kit](https://www.microsoft.com/en-us/research/blog/formally-verifying-agent-written-full-stack-web-apps-with-pdd-kit/).
 
-</details>
+
 
 **The challenge: model drift.** Making this pipeline practical has its  
 challenges, and the most important one is what I will be calling *model drift*. By  
@@ -115,8 +115,7 @@ Of course, an agent can update the TLA+ and Lean models after every pull
 request. But just as an agent that changes code needs tests to check its work
 against, an agent that changes models needs something to ground its work: a
 way to tell whether the new model still describes the code. With reliable
-feedback, the agent can spot its own mistakes and correct them, and the
-models it ends up with are far better.
+feedback, the agent can spot its own mistakes and correct them.
 
 Let's focus on TLA+ for now.
 
@@ -127,15 +126,11 @@ the model against the code, we need one more piece: the environment, written
 in Python. It is a small simulation that plays the event bus and runs the
 real handler inside it.
 
-<details>
-<summary>The event bus in Python</summary>
+The event bus in Python
 
 ```python
 class AtLeastOnceBus:
-    """The event bus: it delivers an event again until a worker acknowledges it.
-
-    It runs the real handler one database call at a time, so a worker can die
-    between any two calls."""
+    """The event bus: it delivers an event again until a worker acknowledges it."""
 
     def __init__(self, db, requests, max_crashes):
         self.db = db
@@ -167,7 +162,7 @@ class AtLeastOnceBus:
     ...
 ```
 
-</details>
+
 
 This may look like extra work, but the environment hardly ever changes. A
 managed event bus such as Google's Eventarc keeps the same delivery
@@ -190,116 +185,46 @@ traces we replay, the more confident we can be.
 
 **An example.** Say a pull request touched the handler, and an agent updated
 the TLA+ model to match. The new model contains one mistake, which the replay
-is about to find.
-
-<details>
-<summary>The TLA+ model</summary>
+is about to find:
 
 ```tla
----- MODULE Requests ----
-EXTENDS Naturals, Sequences
-CONSTANTS Requests, MaxCrashes
-
-VARIABLES status,    \* request -> "REQUESTED", "PROCESSING", "SUCCESS" or "FAILED"
-          workers,   \* worker id -> [req |-> request, pc |-> its next step]
-          unacked,   \* requests whose event has not been acknowledged
-          crashes
-
-Init == /\ status  = [r \in Requests |-> "REQUESTED"]
-        /\ workers = << >>
-        /\ unacked = Requests
-        /\ crashes = 0
+VARIABLES status, workers, unacked
 
 \* ---- the environment: an event bus that delivers at least once ----
+Deliver(r) == ...     \* a new worker gets the event
+Crash(w)   == ...     \* the worker dies; its event stays unacknowledged
 
-Live(w) == workers[w].pc \in {"check", "mark", "finish"}
-
-Deliver(r) ==             \* a new worker gets the event, unless one has it
-    /\ r \in unacked
-    /\ \A w \in DOMAIN workers : workers[w].req = r => ~Live(w)
-    /\ workers' = Append(workers, [req |-> r, pc |-> "check"])
-    /\ UNCHANGED <<status, unacked, crashes>>
-
-Crash(w) ==               \* the worker dies; its event stays unacknowledged
-    /\ Live(w)
-    /\ crashes < MaxCrashes
-    /\ workers' = [workers EXCEPT ![w].pc = "dead"]
-    /\ crashes' = crashes + 1
-    /\ UNCHANGED <<status, unacked>>
-
-\* ---- the code: handle(), one database call per step ----
-
-Return(w) ==              \* handle() returns and the event is acknowledged
-    /\ workers' = [workers EXCEPT ![w].pc = "done"]
-    /\ unacked' = unacked \ {workers[w].req}
-
-Check(w) ==               \* db.status(r)
+\* ---- the code: handle(), one step per database call ----
+Check(w) ==           \* db.status(r)
     LET r == workers[w].req IN
     /\ workers[w].pc = "check"
     /\ IF status[r] \in {"REQUESTED", "PROCESSING"}
-          THEN /\ workers' = [workers EXCEPT ![w].pc = "mark"]
-               /\ UNCHANGED unacked
+          THEN workers' = [workers EXCEPT ![w].pc = "mark"]
           ELSE Return(w)
-    /\ UNCHANGED <<status, crashes>>
+    /\ ...
 
-Mark(w) ==                \* db.set_status(r, "PROCESSING")
-    LET r == workers[w].req IN
-    /\ workers[w].pc = "mark"
-    /\ status' = [status EXCEPT ![r] = "PROCESSING"]
-    /\ workers' = [workers EXCEPT ![w].pc = "finish"]
-    /\ UNCHANGED <<unacked, crashes>>
-
-Finish(w) ==              \* db.set_status(r, "SUCCESS")
-    LET r == workers[w].req IN
-    /\ workers[w].pc = "finish"
-    /\ status' = [status EXCEPT ![r] = "SUCCESS"]
-    /\ Return(w)
-    /\ UNCHANGED crashes
-
-Next == \/ \E r \in Requests : Deliver(r)
-        \/ \E w \in DOMAIN workers : Crash(w) \/ Check(w) \/ Mark(w) \/ Finish(w)
-
-Spec == Init /\ [][Next]_<<status, workers, unacked, crashes>>
-
-\* once nothing can happen any more, every request is finished
-NoneStuck == ~ENABLED Next => \A r \in Requests : status[r] \in {"SUCCESS", "FAILED"}
-====
+Mark(w)   == ...      \* db.set_status(r, "PROCESSING")
+Finish(w) == ...      \* db.set_status(r, "SUCCESS"), then return
 ```
 
-</details>
+TLC produces a trace of this model, and we replay it in the Python
+simulation. Side by side, up to the step where they disagree (green: the
+two sides agree; red: they don't):
 
-Here is one of the traces TLC produces:
-
-```
-1  Deliver("r1")   worker 1 gets the event       r1: REQUESTED
-2  Check(1)        reads REQUESTED, goes on
-3  Mark(1)                                       r1: PROCESSING
-4  Crash(1)        r1 stays unacknowledged
-5  Deliver("r1")   worker 2 gets the event
-6  Check(2)        reads PROCESSING, goes on
-7  Mark(2)                                       r1: PROCESSING
-8  Finish(2)       r1 acknowledged               r1: SUCCESS
-```
-
-Replayed in the Python simulation, it goes like this:
-
-```
-1  deliver("r1")   worker 1 starts handle()
-2  step(1)         db.status("r1") returns "REQUESTED"
-3  step(1)         db.set_status("r1", "PROCESSING")
-4  crash(1)        worker 1 dies
-5  deliver("r1")   worker 2 starts handle()
-6  step(2)         db.status("r1") returns "PROCESSING"; handle() returns,
-                   r1 acknowledged
-
-The traces disagree after step 6, Check(2):
-  TLA+     worker 2 is about to mark r1 PROCESSING; r1 is not acknowledged
-  Python   worker 2 has returned; r1 is acknowledged
+```diff
+    move           TLA+                        Python
++1  Deliver(r1)    worker 1 starts             worker 1 starts handle()
++2  Check(1)       reads REQUESTED, goes on    db.status → REQUESTED, goes on
++3  Mark(1)        r1: PROCESSING              r1: PROCESSING
++4  Crash(1)       worker 1 dies               worker 1 dies
++5  Deliver(r1)    worker 2 starts             worker 2 starts handle()
+-6  Check(2)       reads PROCESSING, goes on   db.status → PROCESSING, returns,
+-                                              r1 acknowledged
 ```
 
 A disagreement like this means the model of the code is wrong somewhere, and
-it says precisely where. That is feedback an agent can act on. From the
-report above, it can conclude:
+the trace shows precisely where. That is feedback an agent can act on.
+From the trace above, it can conclude:
 
 > In the code, `handle` goes on only when the status is `REQUESTED`; on
 > `PROCESSING` it returns, and the event is acknowledged. The model's `Check`
